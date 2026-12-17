@@ -1,3 +1,9 @@
+# WanderLust
+
+**Live demo:** [wanderlust-ebro.onrender.com](https://wanderlust-ebro.onrender.com)
+
+> Hosted on Render's free plan: the first visit after a period of inactivity can take 30–50 seconds while the server wakes up.
+
 A full-stack website built with HTML, CSS, JavaScript, Node.js, Express.js, EJS, and MongoDB.
 
 📚 Table of Contents
