@@ -1,0 +1,29 @@
+# Render Blueprint: Dashboard -> New -> Blueprint -> pick this repo.
+# You'll be asked for the values marked `sync: false`.
+services:
+  - type: web
+    name: wanderlust
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "20"
+      - key: SECRET
+        generateValue: true
+      - key: ATLASDB_URL        # MongoDB Atlas connection string
+        sync: false
+      # Cloudinary keeps uploaded images across redeploys (Render's free
+      # disk is wiped on every deploy). Leave blank to skip uploads to Cloudinary.
+      - key: CLOUDINARY_URL     # cloudinary://key:secret@cloud_name (or the 3 below)
+        sync: false
+      - key: CLOUD_NAME
+        sync: false
+      - key: CLOUD_API_KEY
+        sync: false
+      - key: CLOUD_API_SECRET
+        sync: false

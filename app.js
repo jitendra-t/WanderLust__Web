@@ -2,7 +2,12 @@ if(process.env.NODE_ENV != 'production'){
     require('dotenv').config();
 }
 
-console.log(process.env.SECRET);
+for (const name of ["ATLASDB_URL", "SECRET"]) {
+    if (!process.env[name]) {
+        console.error(`Missing required environment variable ${name}. See .env.example.`);
+        process.exit(1);
+    }
+}
 
 const express = require("express");
 const app = express();
@@ -17,6 +22,7 @@ const flash = require("connect-flash");
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
 const User = require("./models/user.js");
+const { useCloudinary, UPLOAD_DIR } = require("./cloudConfig.js");
 
 const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
@@ -33,7 +39,8 @@ main().then(() => {
     console.log("connected to db");
 })
     .catch((err) => {
-        console.log(err);
+        console.error("Could not connect to MongoDB:", err.message);
+        process.exit(1);
 });
 async function main() {
     await mongoose.connect(dbUrl);
@@ -45,6 +52,15 @@ app.use(express.urlencoded({extended: true}));
 app.use(methodOverride("_method"));
 app.engine('ejs', ejsMate);
 app.use(express.static(path.join(__dirname, "/public")));
+if (!useCloudinary) app.use("/uploads", express.static(UPLOAD_DIR));
+
+// Behind Render/Railway/Fly the app sits behind an HTTPS proxy.
+app.set("trust proxy", 1);
+
+app.get("/healthz", (req, res) => {
+    const ok = mongoose.connection.readyState === 1;
+    res.status(ok ? 200 : 503).json({ ok });
+});
 
 const store = MongoStore.create({
     mongoUrl: dbUrl,
@@ -54,7 +70,7 @@ const store = MongoStore.create({
     touchAfter: 24 * 3600,
 })
 
-store.on("error", () => {
+store.on("error", (err) => {
     console.log("ERROR in MONGO SESSIONS STORE", err);
 });
 
@@ -64,9 +80,10 @@ const sessionOptions = {
     resave: false,
     saveUninitialized: true,
     cookie: {
-        expires: Date.now() + 1000 * 60 * 60 * 24 * 7,
         maxAge: 1000 * 60 * 60 * 24 * 7,
         httpOnly: true,
+        sameSite: "lax",
+        secure: "auto", // HTTPS-only cookies when served over HTTPS
     }
 };
 
@@ -99,6 +116,7 @@ app.use((req, res, next) => {
 // });
 // });
 
+app.get("/", (req, res) => res.redirect("/listings"));
 app.use("/listings",listingRouter);
 app.use("/listings/:id/reviews",reviewRouter);
 app.use("/", userRouter);
@@ -114,6 +132,7 @@ app.use((err, req, res, next)=>{
     // res.status(statusCode).send(message);
 });
 
-app.listen(8080, () => {
-    console.log('server is running on port 8080');
+const port = process.env.PORT || 8080;
+app.listen(port, () => {
+    console.log(`server is running on port ${port}`);
 });

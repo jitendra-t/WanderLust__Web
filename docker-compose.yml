@@ -1,0 +1,35 @@
+# Local stack: app + MongoDB.  Run:  docker compose up --build
+# Then seed sample data once:        docker compose exec app npm run seed
+services:
+  app:
+    build: .
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      ATLASDB_URL: mongodb://mongo:27017/wanderlust
+      SECRET: ${SECRET:?Set SECRET in .env (see .env.example)}
+      CLOUDINARY_URL: ${CLOUDINARY_URL:-}
+      CLOUD_NAME: ${CLOUD_NAME:-}
+      CLOUD_API_KEY: ${CLOUD_API_KEY:-}
+      CLOUD_API_SECRET: ${CLOUD_API_SECRET:-}
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
+  uploads:

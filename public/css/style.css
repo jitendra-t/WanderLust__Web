@@ -128,5 +128,6 @@ body{
 
 #map {
     height: 350px;
-    width: 90vh;
+    width: 100%;
+    max-width: 90vh;
 }
