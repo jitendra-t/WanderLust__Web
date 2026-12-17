@@ -1,73 +1,25 @@
 <% layout("/layouts/boilerplate") %>
-<body>
-   <div class="row mt-3">
-      <div class="col-8 offset-2">
-    <h3> Create a new Listing</h3>
-   <form method="POST" action="/listings" novalidate class="needs-validation" enctype="multipart/form-data">
-      <div class="mb-3">
-         <label for="title" class="form-label">Title</label>
-         <input 
-         name="listing[title]" 
-         placeholder="Add a catchy title" 
-         type="text" 
-         class="form-control"
-         required
-         />
-         <div class="valid-feedback">
-            Title looks good!
-         </div>
-      </div>
-      
-      <div class="mb-3">
-         <label for="Description" class="form-label">Descripton</label>
-         <textarea 
-         name="listing[description]" 
-         class="form-control"required></textarea>
-         <div class="invalid-feedback">
-            Description should be valid
-         </div>
-         
-      </div>
 
-      <div class="mb-3">
-         <label for="Image" class="form-label">Upload Listing Image</label>
-         <input name="listing[image]" type="file" accept="image/png,image/jpeg" class="form-control">
-         
-      </div>
+<div class="page">
+    <div class="form-shell">
+        <header class="form-shell__head">
+            <h1>List your home</h1>
+            <p>Share a few details and a photo. You can edit everything later.</p>
+        </header>
 
-      <div class="row">
+        <form method="POST" action="/listings" novalidate class="needs-validation form-card" enctype="multipart/form-data">
+            <%- include("../includes/listing-fields.ejs", { listing: {}, categories }) %>
 
-      <div class="mb-3 col-md-4">
-         <label for="Price" class="form-label">Price</label>
-         <input name="listing[price]" placeholder="1200"  class="form-control" required>
-         <div class="invalid-feedback">
-            price should be valid
-         </div>
-      </div>
-     
-      <div class="mb-3 col-md-8">
-         <label for="Country" class="form-label">Country</label>
-         <input name="listing[country]" placeholder="India" type="text" class="form-control" required>
-         <div class="invalid-feedback">
-            Country name should be valid
-         </div>
-      </div>
+            <div class="mt-4">
+                <label for="image" class="form-label">Photo</label>
+                <input id="image" name="listing[image]" type="file" accept="image/png,image/jpeg" class="form-control">
+                <div class="form-text">JPG or PNG, up to 5 MB. A sample photo is used if you skip this.</div>
+            </div>
 
-      </div>
-        
-      <div class="mb-3">
-         <label for="Location" class="form-label">location</label>
-         <input name="listing[location]" placeholder="Jaipur, Rajasthan" type="text" class="form-control" required>
-         <div class="invalid-feedback">
-            Location should be valid
-         </div>
-      </div>
-        
-      <br><br>
-      <button class="btn btn-dark add-btn mt-3">Add</button>
-   </form> 
-   <br>
-   <br>
+            <div class="form-actions">
+                <a class="btn btn-quiet" href="/listings">Cancel</a>
+                <button class="btn btn-brand" data-loading-text="Publishing…">Publish listing</button>
+            </div>
+        </form>
+    </div>
 </div>
-</div>
-</body>

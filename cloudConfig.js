@@ -61,9 +61,12 @@ function imageFromFile(file) {
     return { url: `/uploads/${file.filename}`, filename: file.filename };
 }
 
-// Best-effort removal of a stored image (used when a create fails).
+// Best-effort removal of a stored image (failed create, replaced or deleted listing).
+// Only touches images this app stored (sample-data URLs are left alone).
 async function removeImage(image) {
-    if (!image || !image.filename) return;
+    if (!image || !image.filename || !image.url) return;
+    const ours = useCloudinary ? image.url.includes("res.cloudinary.com") : image.url.startsWith("/uploads/");
+    if (!ours) return;
     try {
         if (useCloudinary) await cloudinary.uploader.destroy(image.filename);
         else await fs.promises.unlink(path.join(UPLOAD_DIR, path.basename(image.filename)));

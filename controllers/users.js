@@ -1,44 +1,52 @@
-const User = require('../models/user');
+const User = require("../models/user.js");
+const { signupSchema } = require("../schema.js");
 
 module.exports.renderSignupForm = (req, res) => {
-    res.render("./users/signup.ejs");
+    res.render("users/signup.ejs", { pageTitle: "Sign up" });
 };
 
-module.exports.signup = async(req, res) => {
-    try{
-        let { username, email, password } = req.body;
-    const newUser = new User({email, username});
-    const registeredUser= await User.register(newUser, password);
-    console.log(registeredUser);
+module.exports.signup = async (req, res, next) => {
+    const { error, value } = signupSchema.validate(req.body, { stripUnknown: true });
+    if (error) {
+        req.flash("error", error.details[0].message.replace(/"/g, ""));
+        return res.redirect("/signup");
+    }
+
+    const { username, email, password } = value;
+    let registeredUser;
+    try {
+        registeredUser = await User.register(new User({ email, username }), password);
+    } catch (err) {
+        // passport-local-mongoose reports duplicate usernames as UserExistsError.
+        req.flash("error", err.name === "UserExistsError" ? "That username is taken. Try another one." : err.message);
+        return res.redirect("/signup");
+    }
+
     req.login(registeredUser, (err) => {
-        if(err){
-            return next(err);
-        }
-        req.flash("success", "Welcome to the site!");
+        if (err) return next(err);
+        req.flash("success", `Welcome to WanderLust, ${registeredUser.username}!`);
         res.redirect("/listings");
     });
-    } catch(e){
-        req.flash("error", e.message);
-        res.redirect("/signup");
-    }    
 };
 
-module.exports.renderLoginFrom = (req, res) => {
-    res.render("users/login.ejs");
+module.exports.renderLoginForm = (req, res) => {
+    res.render("users/login.ejs", { pageTitle: "Log in" });
 };
 
-module.exports.login = async(req, res) => {
-    req.flash("success", "Welcome to wanderlust ! You are logged in !");
-    let redirectUrl = req.session.redirectUrl || "/listings";
+module.exports.login = (req, res) => {
+    req.flash("success", `Welcome back, ${req.user.username}!`);
+    // Only follow local paths, never an absolute URL.
+    const target = res.locals.redirectUrl;
+    const redirectUrl = typeof target === "string" && target.startsWith("/") && !target.startsWith("//")
+        ? target
+        : "/listings";
     res.redirect(redirectUrl);
 };
 
 module.exports.logout = (req, res, next) => {
     req.logout((err) => {
-        if(err){
-           return next(err);
-        }
-        req.flash("success", "Logged out successfully");
+        if (err) return next(err);
+        req.flash("success", "You've been logged out.");
         res.redirect("/listings");
-    })
+    });
 };

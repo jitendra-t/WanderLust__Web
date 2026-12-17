@@ -1,41 +1,41 @@
 const express = require("express");
 const router = express.Router();
 const wrapAsync = require("../utils/wrapAsync.js");
-const Listing = require("../models/listing.js");
-const {isLoggedIn, isOwner, validateListing} = require("./middleware.js");
+const { isLoggedIn, isOwner, validateListing, validateObjectIds } = require("./middleware.js");
 const listingController = require("../controllers/listings.js");
-
 const { upload } = require("../cloudConfig.js");
-
-
 
 router
     .route("/")
     .get(wrapAsync(listingController.index))
-    .post(isLoggedIn,
-    upload.single('listing[image]'),
-    validateListing,
-    wrapAsync(listingController.createListing)
-);
+    .post(
+        isLoggedIn,
+        upload.single("listing[image]"),
+        validateListing,
+        wrapAsync(listingController.createListing)
+    );
 
+router.get("/new", isLoggedIn, listingController.renderNewForm);
 
-//NEW ROUTE
-router.get("/new", isLoggedIn,(listingController.renderNewFrom));
+router
+    .route("/:id")
+    .all(validateObjectIds("id"))
+    .get(wrapAsync(listingController.showListing))
+    .put(
+        isLoggedIn,
+        wrapAsync(isOwner),
+        upload.single("listing[image]"),
+        validateListing,
+        wrapAsync(listingController.updateListing)
+    )
+    .delete(isLoggedIn, wrapAsync(isOwner), wrapAsync(listingController.destroyListing));
 
-
-router.route("/:id")
-.get(wrapAsync(listingController.showListing))
-.put(
+router.get(
+    "/:id/edit",
+    validateObjectIds("id"),
     isLoggedIn,
-    isOwner,
-    upload.single('listing[image]'),
-    validateListing, 
-    wrapAsync(listingController.updateListing))
-    .delete(isLoggedIn,
-            isOwner, 
-            wrapAsync(listingController.destroyListing));
-
-//EDIT ROUTE
-router.get("/:id/edit",isLoggedIn, isOwner, wrapAsync(listingController.renderEditForm));
+    wrapAsync(isOwner),
+    wrapAsync(listingController.renderEditForm)
+);
 
 module.exports = router;

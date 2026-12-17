@@ -1,46 +1,38 @@
 <% layout("/layouts/boilerplate") %>
 
-<div class="row mt-3">
-    <h1 class="col-6 offset-3">SignUp on Wanderlust</h1>
-    <div class="col-6 offset-3">
-        <form action="/signup" method="POST" class="needs-validation" novalidate>
+<div class="page">
+    <div class="form-shell form-shell--narrow">
+        <header class="form-shell__head text-center">
+            <h1>Create your account</h1>
+            <p>Join WanderLust to host stays and share reviews.</p>
+        </header>
+
+        <form action="/signup" method="POST" class="needs-validation form-card" novalidate>
             <div class="mb-3">
                 <label for="username" class="form-label">Username</label>
-                <input 
-                name="username" 
-                id="username"
-                type="text" 
-                class="form-control"
-                required
-                />
-                <div class="valid-feedback">
-                   Looks good!
-                </div>
-             </div>
+                <input id="username" name="username" type="text" class="form-control"
+                       autocomplete="username" autocapitalize="none"
+                       pattern="[A-Za-z0-9_.\-]{3,30}" required autofocus>
+                <div class="invalid-feedback">3–30 characters: letters, numbers, dots, dashes or underscores.</div>
+            </div>
 
-             <div class="mb-3">
+            <div class="mb-3">
                 <label for="email" class="form-label">Email</label>
-                <input 
-                name="email" 
-                id="email"
-                type="email" 
-                class="form-control"
-                required
-                />
-             </div>
+                <input id="email" name="email" type="email" class="form-control" autocomplete="email" required>
+                <div class="invalid-feedback">Enter a valid email address.</div>
+            </div>
 
-             <div class="mb-3">
+            <div class="mb-4">
                 <label for="password" class="form-label">Password</label>
-                <input 
-                name="password" 
-                id="password"
-                type="password" 
-                class="form-control"
-                required
-                />
-             </div>
+                <input id="password" name="password" type="password" class="form-control"
+                       autocomplete="new-password" minlength="8" required aria-describedby="password-help">
+                <div id="password-help" class="form-text">At least 8 characters.</div>
+                <div class="invalid-feedback">Use at least 8 characters.</div>
+            </div>
 
-             <button class="btn btn-success">SignUp</button>
+            <button class="btn btn-brand" data-loading-text="Creating account…">Sign up</button>
         </form>
+
+        <p class="form-switch-line">Already have an account? <a href="/login">Log in</a></p>
     </div>
 </div>

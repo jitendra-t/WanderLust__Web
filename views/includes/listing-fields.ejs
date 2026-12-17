@@ -1,0 +1,54 @@
+<%# Shared fields for the new/edit listing forms. Expects `listing` (may be empty) and `categories`. %>
+<% const v = (key) => (listing && listing[key] !== undefined && listing[key] !== null ? listing[key] : ""); %>
+
+<div class="mb-4">
+    <label for="title" class="form-label">Title</label>
+    <input id="title" name="listing[title]" value="<%= v('title') %>" type="text" class="form-control"
+           placeholder="e.g. Sunlit loft near the old city" required maxlength="100">
+    <div class="invalid-feedback">Please add a title.</div>
+</div>
+
+<div class="mb-4">
+    <label for="description" class="form-label">Description</label>
+    <textarea id="description" name="listing[description]" class="form-control" rows="5"
+              placeholder="What makes your place special? Space, views, neighbourhood…" required maxlength="2000"><%= v('description') %></textarea>
+    <div class="invalid-feedback">Please describe your place.</div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <label for="category" class="form-label">Category</label>
+        <select id="category" name="listing[category]" class="form-select" required>
+            <% for (const c of categories) { %>
+                <option value="<%= c.value %>" <%= v('category') === c.value ? "selected" : "" %>><%= c.label %></option>
+            <% } %>
+        </select>
+    </div>
+    <div class="col-md-6">
+        <label for="price" class="form-label">Price per night</label>
+        <div class="input-group has-validation">
+            <span class="input-group-text">&#8377;</span>
+            <input id="price" name="listing[price]" value="<%= v('price') %>" type="number" min="0" step="1"
+                   inputmode="numeric" class="form-control" placeholder="1200" required>
+            <div class="invalid-feedback">Enter a price of 0 or more.</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label for="location" class="form-label">Location</label>
+        <input id="location" name="listing[location]" value="<%= v('location') %>" type="text" class="form-control"
+               placeholder="Jaipur, Rajasthan" required maxlength="100">
+        <div class="invalid-feedback">Please enter a city or area.</div>
+    </div>
+    <div class="col-md-6">
+        <label for="country" class="form-label">Country</label>
+        <input id="country" name="listing[country]" value="<%= v('country') %>" type="text" class="form-control"
+               placeholder="India" required maxlength="60">
+        <div class="invalid-feedback">Please enter a country.</div>
+    </div>
+    <div class="col-12">
+        <div class="form-text">We place your listing on the map from its location and country.</div>
+    </div>
+</div>

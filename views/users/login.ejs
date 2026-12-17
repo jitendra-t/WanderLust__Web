@@ -1,32 +1,30 @@
 <% layout("/layouts/boilerplate") %>
 
-<div class="row mt-3">
-    <h1 class="col-6 offset-3">Login</h1>
-    <div class="col-6 offset-3">
-        <form action="/login" method="POST" class="needs-validation" novalidate>
+<div class="page">
+    <div class="form-shell form-shell--narrow">
+        <header class="form-shell__head text-center">
+            <h1>Welcome back</h1>
+            <p>Log in to list your home and review stays.</p>
+        </header>
+
+        <form action="/login" method="POST" class="needs-validation form-card" novalidate>
             <div class="mb-3">
                 <label for="username" class="form-label">Username</label>
-                <input 
-                name="username" 
-                id="username"
-                type="text" 
-                class="form-control"
-                required
-                />
-             </div>
+                <input id="username" name="username" type="text" class="form-control"
+                       autocomplete="username" autocapitalize="none" required autofocus>
+                <div class="invalid-feedback">Enter your username.</div>
+            </div>
 
-             <div class="mb-3">
+            <div class="mb-4">
                 <label for="password" class="form-label">Password</label>
-                <input 
-                name="password" 
-                id="password"
-                type="password" 
-                class="form-control"
-                required
-                />
-             </div>
+                <input id="password" name="password" type="password" class="form-control"
+                       autocomplete="current-password" required>
+                <div class="invalid-feedback">Enter your password.</div>
+            </div>
 
-             <button class="btn btn-success">Login</button>
+            <button class="btn btn-brand" data-loading-text="Logging in…">Log in</button>
         </form>
+
+        <p class="form-switch-line">New to WanderLust? <a href="/signup">Create an account</a></p>
     </div>
 </div>

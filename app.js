@@ -71,14 +71,14 @@ const store = MongoStore.create({
 })
 
 store.on("error", (err) => {
-    console.log("ERROR in MONGO SESSIONS STORE", err);
+    console.error("Session store error:", err);
 });
 
 const sessionOptions = {
     store,
     secret:process.env.SECRET,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
     cookie: {
         maxAge: 1000 * 60 * 60 * 24 * 7,
         httpOnly: true,
@@ -102,6 +102,8 @@ app.use((req, res, next) => {
     res.locals.success = req.flash("success");
     res.locals.error = req.flash("error");
     res.locals.currUser = req.user;
+    res.locals.searchQuery = typeof req.query.q === "string" ? req.query.q : "";
+    res.locals.searchCategory = typeof req.query.category === "string" ? req.query.category : "";
     next();
 });
 
@@ -123,13 +125,25 @@ app.use("/", userRouter);
 
 
 app.all( "*" ,(req, res, next) =>{
-    next(new ExpressError(404, "Page Not Found"));
+    next(new ExpressError(404, "The page you're looking for doesn't exist."));
 });
 
-app.use((err, req, res, next)=>{
-    let {statusCode=500, message="something went wrong"} = err;
-    res.status(statusCode).render("error.ejs",{ message });
-    // res.status(statusCode).send(message);
+app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
+
+    let statusCode = err.statusCode || 500;
+    let message = err.message;
+    if (err.name === "CastError") {
+        statusCode = 404;
+        message = "That page doesn't exist.";
+    } else if (err.name === "ValidationError" || err.code === "LIMIT_FILE_SIZE") {
+        statusCode = 400;
+    }
+    if (statusCode >= 500) {
+        console.error(err);
+        message = "Something went wrong on our side. Please try again.";
+    }
+    res.status(statusCode).render("error.ejs", { statusCode, message, pageTitle: "Error" });
 });
 
 const port = process.env.PORT || 8080;

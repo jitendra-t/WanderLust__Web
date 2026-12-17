@@ -1,132 +1,85 @@
 <% layout("/layouts/boilerplate") %>
-<body>
-  <style>
-    /* Add your CSS here */
-    #filters{
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .filter{
-      text-align: center;
-      margin-right: 2rem;
-      margin-top: 1.5rem;
-      opacity: 0.8;
-    }
+<%
+  const GST_RATE = 0.18;
+  const formatINR = (n) => Math.round(n).toLocaleString("en-IN");
+  const filterUrl = (value) => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (value && value !== category) params.set("category", value);
+    const qs = params.toString();
+    return "/listings" + (qs ? "?" + qs : "");
+  };
+  const activeCategory = categories.find((c) => c.value === category);
+%>
 
-    .filter:hover{
-      opacity: 1;
-      cursor: pointer;
-    }
+<div class="page">
+  <div class="toolbar">
+    <nav class="filters" aria-label="Categories">
+      <% for (const c of categories) { %>
+        <a class="filter" href="<%= filterUrl(c.value) %>"<%- c.value === category ? ' aria-current="page"' : "" %>>
+          <i class="<%= c.icon %>" aria-hidden="true"></i>
+          <span><%= c.label %></span>
+        </a>
+      <% } %>
+    </nav>
 
-    .filter p{
-      font-size: 0.8rem;
-    }
+    <label class="tax-toggle" for="tax-switch">
+      <span>Display total after taxes</span>
+      <span class="form-check form-switch m-0 p-0">
+        <input class="form-check-input" type="checkbox" role="switch" id="tax-switch" data-tax-toggle>
+      </span>
+    </label>
+  </div>
 
-    .tax_info {
-      display: none;
-    }
-
-    .Tax-toogle{
-      border: 1px solid black;
-      border-radius: 1rem;
-      height: 3rem;
-      margin-left: 3.5rem;
-      padding: 1rem;
-      display: flex;
-      align-items: center;
-    }
-  </style>
-
-    <div id="filters">
-      <div class="filter">
-        <div><i class="fa-solid fa-fire"></i></div>
-        <p>Trending</p>
-      </div>
-
-      <div class="filter">
-        <div><i class="fa-solid fa-bed"></i></div>
-        <p>Rooms</p>
-      </div>
-
-      <div class="filter">
-        <div><i class="fa-solid fa-mountain-city"></i></div>
-        <p>Iconic Cities</p>
-      </div>
-
-      <div class="filter">
-        <div><i class="fa-brands fa-fort-awesome"></i></div>
-        <p>Castles</p>
-      </div>
-
-      <div class="filter">
-        <div><i class="fa-solid fa-mountain-sun"></i></div>
-        <p>Mountains</p>
-      </div>
-
-      <div class="filter">
-        <div><i class="fa-solid fa-person-swimming"></i></div>
-        <p>Amazing pools</p>
-      </div>
-
-      <div class="filter">
-        <div><i class="fa-solid fa-campground"></i></div>
-        <p>Camping</p>
-      </div>
-
-      <div class="filter">
-        <div><i class="fa-solid fa-cow"></i></div>
-        <p>Farms</p>
-      </div>
-
-      <div class="filter">
-        <div><i class="fa-solid fa-snowflake"></i></div>
-        <p>Arctic</p>
-      </div>
-
-      
-
-      <div class="Tax-toogle">
-        <div class="form-check-reverse form-switch">
-          <input class="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckDefault">
-          <label class="form-check-label" for="flexSwitchCheckDefault">Display Total After Taxes</label>
-        </div>
-      </div>
-
+  <% if (q || category) { %>
+    <div class="results-head">
+      <h1 class="h3 m-0">
+        <%= allListings.length %> <%= allListings.length === 1 ? "stay" : "stays" %>
+        <% if (activeCategory) { %> in <%= activeCategory.label %><% } %>
+        <% if (q) { %> matching “<%= q %>”<% } %>
+      </h1>
+      <a class="btn btn-quiet btn-sm" href="/listings">Clear filters</a>
     </div>
-    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
-        <% for(let listing of allListings){%>
-          <a href="/listings/<%= listing._id %>" class="listing-link">
-            <div class="card col listing-card">
-                <img src="<%= listing.image.url %>"
-                 class="card-img-top" 
-                 alt="listing_image" 
-                 style = "height: 20rem">
+  <% } else { %>
+    <h1 class="visually-hidden">All stays</h1>
+  <% } %>
 
-                 <div class="card-img-overlay">abcd</div>
-                <div class="card-body">
-                  <p class="card-text">
-                    <b><%= listing.title %></b> <br>
-                    &#8377; <%= listing.price.toLocaleString("en-IN") %> / night
-                    <i class="tax_info"> &nbsp; &nbsp;+18% GST</i>
-                  </p>
-                </div>
-            </div>
-          </a>
-            <%}%>
+  <% if (allListings.length) { %>
+    <div class="listing-grid" data-price-grid>
+      <% allListings.forEach((listing, i) => { %>
+        <a href="/listings/<%= listing._id %>" class="listing-card">
+          <div class="listing-card__media">
+            <img src="<%= listing.image && listing.image.url %>"
+                 alt="<%= listing.title %>"
+                 width="400" height="380"
+                 <%= i > 7 ? "loading=lazy" : "" %>
+                 decoding="async">
+          </div>
+          <div class="listing-card__body">
+            <h2 class="listing-card__title"><%= listing.title %></h2>
+            <p class="listing-card__place"><%= [listing.location, listing.country].filter(Boolean).join(", ") %></p>
+            <p class="listing-card__price tnum">
+              <span class="price-base"><strong>&#8377;<%= formatINR(listing.price || 0) %></strong> <span class="per">night</span></span>
+              <span class="price-total"><strong>&#8377;<%= formatINR((listing.price || 0) * (1 + GST_RATE)) %></strong> <span class="per">night incl. 18% GST</span></span>
+            </p>
+          </div>
+        </a>
+      <% }) %>
     </div>
-    
-<script>
-  let taxSwitch = document.getElementById("flexSwitchCheckDefault");
-  taxSwitch.addEventListener("click",() => {
-    let taxInfo = document.getElementsByClassName("tax_info");
-    for(info of taxInfo){
-      if(info.style.display != "inline"){
-        info.style.display = "inline";
-      }else{
-        info.style.display = "none";
-      }
-    }
-  });
-
-</script>
+  <% } else { %>
+    <div class="empty-state">
+      <i class="fa-regular fa-compass" aria-hidden="true"></i>
+      <h2>No stays found</h2>
+      <p>
+        <% if (q || category) { %>
+          Try a different destination or category.
+        <% } else { %>
+          Nothing listed yet. Be the first to share your place.
+        <% } %>
+      </p>
+      <a class="btn btn-brand mt-2" href="<%= (q || category) ? '/listings' : '/listings/new' %>">
+        <%= (q || category) ? "Show all stays" : "List your home" %>
+      </a>
+    </div>
+  <% } %>
+</div>

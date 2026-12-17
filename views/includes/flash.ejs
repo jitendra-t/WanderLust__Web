@@ -1,25 +1,16 @@
-<% if(success && success.length){ %>
-<div class="alert alert-success alert-dismissible fade show col-6 offset-3" role="alert">
-    <%= success %>
-<button 
-    type="button" 
-    class="btn-close" 
-    data-bs-dismiss="alert" 
-    aria-label="Close">
-</button>
-
-</div>
-<% } %>
-
-<% if(error && error.length){ %>
-    <div class="alert alert-danger alert-dismissible fade show col-6 offset-3" role="alert">
-        <%= error %>
-    <button 
-        type="button" 
-        class="btn-close" 
-        data-bs-dismiss="alert" 
-        aria-label="Close">
-    </button>
-    
-    </div>
+<% const flashes = [
+     ...success.map((text) => ({ type: "success", icon: "fa-circle-check", text })),
+     ...error.map((text) => ({ type: "error", icon: "fa-circle-exclamation", text })),
+   ]; %>
+<% if (flashes.length) { %>
+  <div class="page flash-wrap">
+    <% for (const flash of flashes) { %>
+      <div class="flash flash--<%= flash.type %> alert alert-dismissible fade show mb-2"
+           role="<%= flash.type === 'error' ? 'alert' : 'status' %>">
+        <i class="fa-solid <%= flash.icon %>" aria-hidden="true"></i>
+        <span><%= flash.text %></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss"></button>
+      </div>
     <% } %>
+  </div>
+<% } %>
